@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic-Tac-Toe Game</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+        }
+
+        .container {
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            grid-gap: 5px;
+            justify-content: center;
+            margin: 20px auto;
+        }
+
+        .cell {
+            width: 100px;
+            height: 100px;
+            background-color: #fff;
+            border: 2px solid #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            cursor: pointer;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #218838;
+        }
+
+        #message {
+            font-size: 20px;
+            color: #333;
+            margin-top: 20px;
+        }
+
+        .winning-cell {
+            border-color: green !important;
+            background-color: #e8f5e9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Tic-Tac-Toe</h1>
+        <div class="game-board" id="gameBoard">
+            <div class="cell" data-index="0"></div>
+            <div class="cell" data-index="1"></div>
+            <div class="cell" data-index="2"></div>
+            <div class="cell" data-index="3"></div>
+            <div class="cell" data-index="4"></div>
+            <div class="cell" data-index="5"></div>
+            <div class="cell" data-index="6"></div>
+            <div class="cell" data-index="7"></div>
+            <div class="cell" data-index="8"></div>
+        </div>
+        <button id="resetBtn">Reset Game</button>
+        <div id="message"></div>
+    </div>
+
+    <script>
+        let currentPlayer = 'X'; // Start with player 'X'
+        let gameBoard = ['', '', '', '', '', '', '', '', '']; // Game state
+        let gameOver = false;
+
+        // Get the DOM elements
+        const cells = document.querySelectorAll('.cell');
+        const resetButton = document.getElementById('resetBtn');
+        const message = document.getElementById('message');
+
+        // Check for a winner
+        const winningCombinations = [
+            [0, 1, 2],
+            [3, 4, 5],
+            [6, 7, 8],
+            [0, 3, 6],
+            [1, 4, 7],
+            [2, 5, 8],
+            [0, 4, 8],
+            [2, 4, 6]
+        ];
+
+        // Function to handle a player's turn
+        function handleCellClick(event) {
+            const cell = event.target;
+            const index = cell.getAttribute('data-index');
+
+            // If the cell is already filled or the game is over, do nothing
+            if (gameBoard[index] !== '' || gameOver) {
+                return;
+            }
+
+            // Mark the cell with the current player's symbol
+            gameBoard[index] = currentPlayer;
+            cell.textContent = currentPlayer;
+
+            // Check for a win or draw
+            if (checkWinner()) {
+                message.textContent = `${currentPlayer} Wins!`;
+                gameOver = true;
+            } else if (gameBoard.every(cell => cell !== '')) {
+                message.textContent = 'It\'s a Draw!';
+                gameOver = true;
+            } else {
+                // Switch players
+                currentPlayer = (currentPlayer === 'X') ? 'O' : 'X';
+            }
+        }
+
+        // Function to check for a winner
+        function checkWinner() {
+            return winningCombinations.some(combination => {
+                const [a, b, c] = combination;
+                if (gameBoard[a] && gameBoard[a] === gameBoard[b] && gameBoard[a] === gameBoard[c]) {
+                    // Highlight the winning cells with a green border
+                    document.querySelectorAll('.cell')[a].classList.add('winning-cell');
+                    document.querySelectorAll('.cell')[b].classList.add('winning-cell');
+                    document.querySelectorAll('.cell')[c].classList.add('winning-cell');
+                    return true;
+                }
+                return false;
+            });
+        }
+
+        // Function to reset the game
+        function resetGame() {
+            gameBoard = ['', '', '', '', '', '', '', '', ''];
+            gameOver = false;
+            currentPlayer = 'X';
+            cells.forEach(cell => {
+                cell.textContent = '';
+                cell.classList.remove('winning-cell');
+            });
+            message.textContent = '';
+        }
+
+        // Event listeners
+        cells.forEach(cell => {
+            cell.addEventListener('click', handleCellClick);
+        });
+
+        resetButton.addEventListener('click', resetGame);
+    </script>
+</body>
+</html>
+
+
